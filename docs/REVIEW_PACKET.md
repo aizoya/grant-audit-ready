@@ -25,7 +25,7 @@ A grantee-side Single Audit readiness checker. The model (`muse-ember-1.0`) extr
 - No secrets in the repo. Public demo has cost caps, an hourly limit per IP, and a kill switch.
 
 ## Unknowns and weak spots (we know these)
-- Model tests use synthetic documents only. Three real public Single Audits (Cameron Community Action Agency, Western South Dakota Community Action, Community Support Programs) were run through the free page splitter only: it handled one, we fixed two layout bugs it exposed, and one has an unreadable rotated table (see README). The model has not read a real filing yet; the public demo's upload cap is smaller than two of them.
+- Model tests use synthetic documents only. Three real public Single Audits (Cameron Community Action Agency, Western South Dakota Community Action, Community Support Programs) were run through the free page splitter only: it handled one, we fixed two layout bugs it exposed, and one has an unreadable rotated table (see README). Since then the model has read two real filings live: Western South Dakota Community Action (Nov 26 and 27, results only) and the City of Oakland FY2025 Single Audit excerpt (Nov 28, 5 runs in a row, 0 false findings; recorded run shown on the site).
 - The 120-package result is an earlier synthetic test, not proof on real filings.
 - Template B was used to fix bugs, so it is no longer fully held out.
 - Market size and prices ($49 per package, firm plan) are not validated. Market numbers are left off the public page on purpose.

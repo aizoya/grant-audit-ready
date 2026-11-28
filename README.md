@@ -47,6 +47,21 @@ The report itself stays out of the repo and the demo. This is one report, not a 
 
 **Re-run Nov 27, 2026 after the splitter fix (same report, same three parts, results only):** cost $0.00162, 1 verified finding, 20 checks passed, 0 dropped for a missing quote. The remaining finding is the legitimate route-to-human: awards schedule total $5,303,201 vs financial-statement federal revenue $5,376,139 (differences can be timing or accrual items). The earlier false prior-finding flag is gone. One report, no ground truth: this shows the false alarms are fixed, not a recall measurement.
 
+## Second real report: City of Oakland FY2025 Single Audit (Nov 28, 2026)
+Unmodified pages from the City's published report (source and page numbers in `public/samples/real/SOURCE.md`): awards
+schedule pp. 159-163 (110 award lines, $74,549,193, includes FEMA Public Assistance 97.036), statements pp. 31-32, findings and
+prior findings pp. 164-167 and 177-179. What happened, in order:
+- First live run failed ("model call failed"): the awards-schedule read was capped at 2,000 output tokens and the JSON was cut off.
+- After raising the cap, single reads were inconsistent: one tied out, others returned ~20 of the rows, counted subtotal and
+  agency-total lines as programs ($138.6M summed vs $74.5M), or read a note about the Port as "audit not required".
+- Fixes (all deterministic code, tests added): subtotal/total lines set aside; long schedules read one page per call in parallel
+  and merged; thin page reads re-read once; a total mismatch is only reported when every summed amount is printed in its own
+  verified quote; the audit-required check needs a quote about the audit requirement.
+- Then 5 live runs in a row: 0 false findings; the total tied out on 3 runs and could not be verified on 2 (counted as dropped,
+  not shown); 110 award numbers matched the official list; 3 prior findings referenced; about $0.005 and 7 calls per run.
+- Not covered: the auditor's own published finding 2025-002 (FEMA, $113,551 duplicate payroll charges) is about the audit
+  results, which this tool does not re-judge. One report, no independent ground truth for the readiness checks.
+
 ## Scanned documents (added Nov 25)
 A PDF with no text layer is sent to Muse Ember as a native PDF input (page images). It is read twice with different instructions.
 Read 1 becomes the page text the pipeline quotes from. A finding is kept only if its quote matches read 1 and every number in the quote
