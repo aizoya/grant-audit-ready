@@ -9,7 +9,7 @@ Fields below were read from the live submit form on Nov 27 (nothing was typed in
 | Team Name | ready | Grant Audit Ready (solo: Franklyn Rosario) |
 | Project Description (3,000 chars) | draft below | paste |
 | Public GitHub Repository | ready | https://github.com/aizoya/grant-audit-ready/tree/claude/scanned-mode (see note on default branch) |
-| 3 Minute Demo Video (YouTube-style URL) | render pending audio | Franklyn uploads the mp4 (unlisted is fine) and pastes the link |
+| 3 Minute Demo Video (YouTube-style URL) | 6 of 7 scenes voiced on the restyled site; scene 6 voice (18/18 + holdout) generated, download blocked by Chrome | Franklyn uploads the mp4 (unlisted is fine) and pastes the link |
 | Usage screenshot (Nov 23 to Dec 2, filter Muse Ember, total tokens and spend) | Franklyn | dev.meta.ai Usage page |
 | Muse Code trajectory JSON | only if Muse Code was used | not used for this build, as far as the repo shows |
 | Team ID used for credit redemption | Franklyn | from dev.meta.ai |
@@ -24,14 +24,14 @@ Fields below were read from the live submit form on Nov 27 (nothing was typed in
 - Demo must show only what was built during the event: first commit Nov 24, 2026; video badge reads "Built during the Muse Ember Hackathon".
 - Avoid-list: not a dashboard, not basic RAG, not an image analyzer. Core is extraction with quotes plus deterministic verification.
 - Spend stays under $10: confirm on the Usage page screenshot.
-- Never claim accuracy on real filings: the model has read one real public report once; every number in the video is from synthetic packages.
+- Never claim accuracy on real filings: the model has read one real public report, run twice (Nov 26 and Nov 27), results only, no ground truth; every number in the video is from synthetic packages.
 
 ## Draft: Project Description
 Grant Audit Ready checks a nonprofit's or local government's Single Audit package before the auditor does. Upload the awards schedule (SEFA), the financial statements and last year's findings, or one combined report, and get a readiness report where every finding quotes the page it came from.
 
 Muse Ember only reads: it returns values with exact quotes through strict JSON schemas. Plain code does the arithmetic, applies the rules (SEFA totals, statements vs awards, Single Audit threshold, report dates, period match, award numbers against the official SAM.gov list of 2,644 programs, prior findings left unanswered) and verifies every quote against the source text. A finding whose quote is not on the page is dropped and counted. Scanned PDFs go to Ember as native PDF input and are read twice; a finding survives only if both reads agree, and the report labels that mode lower assurance.
 
-Every run shows its cost. In a recorded synthetic benchmark, 120 generated packages took 360 Ember calls, $0.056 in total (about $0.0005 per package, about 179 packages per minute), caught 18/18 arithmetic, date, threshold and prior-finding errors, 18/18 wrong award numbers after rule fixes (10/18 before; a separate 120-package holdout was also 18/18), and raised no false alarms on 30 clean packages. These are synthetic documents, not proof on real filings; we say so in the app and the video.
+Every run shows its cost. In a recorded synthetic benchmark, 120 generated packages took 360 Ember calls, $0.055 in total (about $0.0005 per package, about 179 packages per minute), caught 18/18 arithmetic, date, threshold and prior-finding errors, 18/18 wrong award numbers after rule fixes (10/18 before; a separate 120-package holdout was also 18/18), and raised no false alarms on 30 clean packages. These are synthetic documents, not proof on real filings; we say so in the app and the video.
 
 Who it is for: finance leads and the CPAs who prepare Single Audit packages. Errors found in audit are expensive; found before, they are a fix.
 

@@ -15,7 +15,7 @@ for n, sid in enumerate(ids, start=1):
     ms = int((tl[sid] + lead) * 1000)
     chains.append(f"[{n}:a]aresample=48000,adelay={ms}|{ms}[a{n}]")
 mix = "".join(f"[a{n}]" for n in range(1, len(ids) + 1))
-fc = ";".join(chains) + f";{mix}amix=inputs={len(ids)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]"
+fc = ";".join(chains) + f";{mix}amix=inputs={len(ids)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[a]"
 end = tl["end"] + 0.3
 subprocess.check_call(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", fc, "-map", "0:v", "-map", "[a]",
                        "-t", f"{end:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30",
