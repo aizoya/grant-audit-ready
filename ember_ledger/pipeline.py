@@ -61,6 +61,13 @@ def merge_sefa_pages(parts: list[dict]) -> dict:
     return out
 
 
+def page_output_budget(page_text: str) -> int:
+    """Per-page SEFA read: real rows quote a full printed line (grant numbers, four amount columns), so
+    allow ~160 output tokens per row. Oakland FY2025 page reads overran 2,840 tokens."""
+    rows = len(ALN_RE.findall(page_text))
+    return max(3000, min(14000, 800 + 160 * rows))
+
+
 def sefa_output_budget(text: str) -> int:
     """Output-token cap for the SEFA read, scaled to the number of program rows (one listing number per row)."""
     rows = len(ALN_RE.findall(text))
@@ -93,7 +100,7 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
     # some runs (about 20 rows). Long schedules are read one page per call and merged in code.
     per_page = len(docs["sefa"]) > 1 and len(ALN_RE.findall(sefa_text)) > PER_PAGE_ROWS
     if per_page:
-        sefa_jobs = [("extract_sefa", f"[page {i}]\n{p}", SEFA_SCHEMA, sefa_output_budget(p))
+        sefa_jobs = [("extract_sefa", f"[page {i}]\n{p}", SEFA_SCHEMA, page_output_budget(p))
                      for i, p in enumerate(docs["sefa"], 1)]
     else:
         sefa_jobs = [("extract_sefa", sefa_text, SEFA_SCHEMA, sefa_out)]
