@@ -1,5 +1,5 @@
 {
- "voice_note": "male ElevenLabs voice; v2 take generated Nov 27 (86.5 s, Justin Case, eleven_v4) after scene 6 was updated for the 18/18 results.",
+ "voice_note": "male ElevenLabs voice; v2 take generated Nov 27 (86.5 s, Justin Case, eleven_v4) after scene 6 was updated for the 18/18 results. Scene sr (real Oakland report) added Nov 28 in the same voice (Justin Case, eleven_v4).",
  "segments": [
   {
    "id": "s1",
@@ -20,6 +20,11 @@
    "id": "s4",
    "sec": 20,
    "text": "Each run shows its cost: under a twentieth of a cent here. The clean package, also a recorded run, gives no findings on this test package."
+  },
+  {
+   "id": "sr",
+   "sec": 26,
+   "text": "Now a real filing: the City of Oakland's published Single Audit for 2025, which includes FEMA disaster aid. Unmodified pages. Seven calls read a hundred and ten award lines, for half a cent. Code ties them to the stated seventy-four and a half million dollars, checks every award number against the official list, and finds each earlier finding followed up. In five live runs, no false alarms."
   },
   {
    "id": "s5",
