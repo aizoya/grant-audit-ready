@@ -160,3 +160,25 @@ def test_ledger_trace_rows_match_spend():
     assert [r["call"] for r in led.trace] == [1, 2]
     assert led.trace[0]["cached_tokens"] == 400 and led.trace[0]["tier"] == "short"
     assert abs(sum(r["cost_usd"] for r in led.trace) - led.spent) < 1e-9
+
+
+def test_sefa_output_budget_scales_with_rows():
+    from ember_ledger.pipeline import sefa_output_budget
+    assert sefa_output_budget("Head Start 93.600 $1") == 2000
+    many = "\n".join(f"Program {i} 97.{i:03d} $100" for i in range(110))
+    assert 9000 <= sefa_output_budget(many) <= 14000
+
+
+def test_truncated_model_output_is_reported_not_crashed():
+    from ember_ledger.adapter import OutputTruncated
+    from ember_ledger.webapi import handle_check
+    import base64, pathlib
+    pdf = base64.b64encode(pathlib.Path("public/samples/text-sefa.pdf").read_bytes()).decode()
+
+    class Trunc:
+        def __init__(self, ledger): pass
+        def complete(self, *a, **k): raise OutputTruncated("extract_sefa: max_output_tokens")
+
+    status, body = handle_check({"docs": {"sefa": pdf, "statements": pdf, "prior": pdf}},
+                                env={}, ip="t-trunc", adapter_factory=Trunc)
+    assert status == 413 and body["error"] == "too_long"

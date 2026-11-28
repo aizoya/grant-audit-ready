@@ -56,6 +56,15 @@ class StubAdapter:
         return self.canned
 
 
+class OutputTruncated(Exception):
+    """The model hit max_output_tokens before finishing the JSON (document too long for one read)."""
+
+
+def _check_complete(resp: dict, label: str) -> None:
+    if resp.get("status") == "incomplete":
+        raise OutputTruncated(f"{label}: {resp.get('incomplete_details') or 'incomplete'}")
+
+
 class LiveAdapter:
     """Responses API adapter (base URL confirmed on dev.meta.ai quickstart: https://api.meta.ai/v1).
     Request shape follows the quickstart + docs; the structured-output field (text.format) and usage
@@ -88,8 +97,12 @@ class LiveAdapter:
         with urllib.request.urlopen(req, timeout=120) as r:
             resp = json.loads(r.read())
         self.ledger.record(label, Usage.from_responses_api(resp["usage"]))
+        _check_complete(resp, label)
         text = "".join(c.get("text", "") for o in resp.get("output", []) if o.get("type") == "message" for c in o.get("content", []))
-        return json.loads(text)
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as e:
+            raise OutputTruncated(f"{label}: unparseable JSON ({e.msg})") from e
 
 
 READ_SCHEMA = {

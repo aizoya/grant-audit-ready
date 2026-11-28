@@ -2,6 +2,8 @@
 rules, arithmetic and verification are code. Findings without verified quotes are dropped."""
 from __future__ import annotations
 
+import re
+
 import json
 from datetime import date
 
@@ -28,6 +30,15 @@ def _ev(doc: str, pages, quote: str, out: list[dict]) -> bool:
     return r.ok
 
 
+ALN_RE = re.compile(r"\b\d{2}\.(?:\d{3}|[A-Z]\d{2}|U\d{2})\b")
+
+
+def sefa_output_budget(text: str) -> int:
+    """Output-token cap for the SEFA read, scaled to the number of program rows (one listing number per row)."""
+    rows = len(ALN_RE.findall(text))
+    return max(2000, min(14000, 600 + 80 * rows))
+
+
 def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "minimal",
         confirm: dict[str, list[str]] | None = None) -> Report:
     """confirm: optional second-read pages for scanned documents (slot -> pages). A quote on a scanned
@@ -45,9 +56,20 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
             out.append({"doc": doc, "page": r.page, "quote": quote})
         return r.ok
 
-    sefa = adapter.complete("extract_sefa", RULES_PREFIX, _doc_text(docs["sefa"]), SEFA_SCHEMA, effort, 2000)
-    fs = adapter.complete("extract_statements", RULES_PREFIX, _doc_text(docs["statements"]), STATEMENTS_SCHEMA, effort, 800)
-    prior = adapter.complete("extract_prior", RULES_PREFIX, _doc_text(docs["prior"]), PRIOR_AUDIT_SCHEMA, effort, 2000)
+    sefa_text, fs_text, prior_text = _doc_text(docs["sefa"]), _doc_text(docs["statements"]), _doc_text(docs["prior"])
+    # Real awards schedules can list 100+ programs; each row costs ~70 output tokens with its quote.
+    # A fixed 2,000-token cap truncated the JSON on the City of Oakland FY2025 SEFA (110 rows).
+    sefa_out = sefa_output_budget(sefa_text)
+    prior_out = max(2000, min(6000, len(prior_text) // 3))
+    jobs = [("extract_sefa", sefa_text, SEFA_SCHEMA, sefa_out),
+            ("extract_statements", fs_text, STATEMENTS_SCHEMA, 800),
+            ("extract_prior", prior_text, PRIOR_AUDIT_SCHEMA, prior_out)]
+    # The three reads are independent, so they run at the same time (the ledger is thread-safe).
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futs = [pool.submit(adapter.complete, label, RULES_PREFIX, text, schema, effort, out)
+                for label, text, schema, out in jobs]
+        sefa, fs, prior = [f.result() for f in futs]
 
     findings: list[ReportFinding] = []
     passed: list[str] = []

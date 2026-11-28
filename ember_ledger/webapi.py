@@ -10,7 +10,7 @@ import os
 import time
 from collections import defaultdict, deque
 
-from .adapter import LiveAdapter
+from .adapter import LiveAdapter, OutputTruncated
 from .ingest import looks_scanned, pdf_pages_from_bytes
 from .ledger import BudgetExceeded, Ledger
 from .pipeline import run
@@ -114,7 +114,12 @@ def handle_check(payload: dict, env: dict | None = None, ip: str = "unknown", ad
         report = run(adapter, ledger, docs, confirm=confirm)
     except BudgetExceeded:
         return 429, {"ok": False, "error": "budget", "message": "This pack is too large for the public demo cost cap."}
-    except Exception:
+    except OutputTruncated as e:
+        print(f"check: output truncated: {e}", flush=True)  # label and reason only, never document text
+        return 413, {"ok": False, "error": "too_long",
+                     "message": "One document has more rows than a single read can return. Try a shorter section."}
+    except Exception as e:
+        print(f"check: model_error {type(e).__name__} {getattr(e, 'code', '')}", flush=True)  # no document text
         return 502, {"ok": False, "error": "model_error", "message": "The model call failed. Nothing was stored. Try again."}
     body = {"ok": True, "mode": "live", "model": "muse-ember-1.0", "calls": ledger.calls,
             "trace": ledger.trace, "report": report.to_dict(), "docs": docs}
