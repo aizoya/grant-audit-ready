@@ -32,7 +32,7 @@ A grantee-side Single Audit readiness checker. The model (`muse-ember-1.0`) extr
 - Credits: $10 limit; going over disqualifies. Spend so far is tracked in the Meta Usage page.
 - App Store and Google Play are "coming soon" only.
 - Default branch is still `claude/foundation`; the submitted branch is not chosen yet.
-- The 48-second teaser (AI voice, captions, no presenter) is on the front page; the 3-minute judging demo video is scripted (docs/DEMO_SCRIPT.md) but not recorded.
+- The 53-second teaser (AI voice, captions, no presenter) is on the front page. The judging demo video (2:13, v3, includes the Oakland real report) is recorded but not yet uploaded.
 
 ## Questions for reviewers
 1. Score each criterion 1-10 and give one sentence why.

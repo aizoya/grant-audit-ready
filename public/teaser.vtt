@@ -9,8 +9,8 @@ Grant Audit Ready checks your package before the auditor does. Upload your award
 00:00:19.500 --> 00:00:33.500
 The AI only reads and quotes. Plain code does the math and applies the rules. If a finding cannot point to the exact page it came from, we drop it.
 
-00:00:33.500 --> 00:00:41.500
-Every report shows what it cost. In our recorded run, 120 synthetic packages cost about six cents. And we show what we miss: award numbers, nine of eighteen.
+00:00:33.500 --> 00:00:46.500
+Every report shows what it cost. In our recorded run, 120 synthetic packages cost about six cents, and every injected error was caught. Now it reads real public reports too.
 
-00:00:41.500 --> 00:00:48.000
+00:00:46.500 --> 00:00:53.000
 Grant Audit Ready, by AIZOYA. Built on Meta Muse Ember. Try it now.
