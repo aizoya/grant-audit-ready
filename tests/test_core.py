@@ -210,3 +210,18 @@ def test_merge_sefa_pages_takes_grand_total_and_all_rows():
     assert [r["program"] for r in m["rows"]] == ["A", "B"]
     assert m["stated_total"] == 74_549_193 and m["fiscal_year_end"] == "2025-06-30"
     assert "audit_required_statement" not in m
+
+
+def test_threshold_quote_must_be_about_the_audit_requirement():
+    from ember_ledger.pipeline import AUDIT_REQ_RE
+    assert AUDIT_REQ_RE.search("a Single Audit is required.")
+    assert AUDIT_REQ_RE.search("an audit was not required")
+    assert not AUDIT_REQ_RE.search("The Port's federal expenditures are not included in the SEFA because such "
+                                   "expenditures are audited and reported on separately.")
+
+
+def test_amount_must_be_printed_in_its_quote():
+    from ember_ledger.pipeline import amount_in_quote
+    assert amount_in_quote(107238, "10.727 24-DG-11052021-234 107,238$ -$ 107,238$")
+    assert not amount_in_quote(107258, "10.727 24-DG-11052021-234 107,238$")
+    assert amount_in_quote(0, "Program 10.001 -$")

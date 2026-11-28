@@ -43,6 +43,18 @@ def split_subtotals(rows: list[dict]) -> tuple[list[dict], int]:
 
 
 PER_PAGE_ROWS = 25
+# The audit-required sentence must be about the audit requirement itself. Oakland FY2025: the model quoted a
+# note saying the Port's expenditures "are not included in the SEFA" and read it as "audit not required".
+AUDIT_REQ_RE = re.compile(r"single audit|audit\s+(is|was|is not|was not)\s+(not\s+)?required|subject to .{0,40}audit", re.I)
+
+
+def amount_in_quote(amount: int, quote: str) -> bool:
+    """True if the whole-dollar amount is printed in the quote (with or without thousands separators)."""
+    if amount == 0:
+        return True
+    digits = re.sub(r"[^0-9]", " ", quote or "")
+    flat = re.sub(r"(?<=\d)[,\s](?=\d{3}\b)", "", quote or "")
+    return str(amount) in re.findall(r"\d+", flat) or f"{amount:,}" in (quote or "") or str(amount) in digits.split()
 
 
 def merge_sefa_pages(parts: list[dict]) -> dict:
@@ -113,6 +125,19 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
                 for label, text, schema, out in jobs]
         results = [f.result() for f in futs]
     *sefa_parts, fs, prior = results
+    if per_page:
+        # A page read that returns far fewer rows than the page has listing numbers is read once more.
+        retry = [i for i, part in enumerate(sefa_parts)
+                 if len(ALN_RE.findall(docs["sefa"][i])) >= 3
+                 and len(part.get("rows", [])) < 0.8 * len(ALN_RE.findall(docs["sefa"][i]))]
+        if retry:
+            with ThreadPoolExecutor(max_workers=len(retry)) as pool:
+                again = {i: pool.submit(adapter.complete, "extract_sefa_retry", RULES_PREFIX, sefa_jobs[i][1],
+                                        SEFA_SCHEMA, effort, sefa_jobs[i][3]) for i in retry}
+                for i, fut in again.items():
+                    got = fut.result()
+                    if len(got.get("rows", [])) > len(sefa_parts[i].get("rows", [])):
+                        sefa_parts[i] = got
     sefa = merge_sefa_pages(sefa_parts) if per_page else sefa_parts[0]
 
     # Real schedules print subtotal and agency-total lines between programs. If the read returns them as
@@ -134,6 +159,9 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
         ok = _ev("sefa", docs["sefa"], sefa["stated_total_quote"], ev)
         for r in sefa["rows"]:
             ok &= _ev("sefa", docs["sefa"], r["quote"], ev)
+        # Every amount in the sum must be printed in its own quoted line, or the mismatch may be a misread.
+        ok &= all(amount_in_quote(r["expended"], r["quote"]) for r in sefa["rows"])
+        ok &= amount_in_quote(sefa["stated_total"], sefa["stated_total_quote"])
         if ok:
             findings.append(ReportFinding("sefa_total", "likely", c.detail, ev))
         else:
@@ -154,7 +182,7 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
     # 3. Threshold statement (needs fiscal year start)
     # Only when the schedule actually says whether an audit is required (a quote), not a filled-in default.
     if (sefa.get("fiscal_year_start") and sefa.get("audit_required_statement") is not None
-            and (sefa.get("audit_required_quote") or "").strip()):
+            and AUDIT_REQ_RE.search(sefa.get("audit_required_quote") or "")):
         c = checks.check_threshold(date.fromisoformat(sefa["fiscal_year_start"]), sefa["stated_total"], sefa["audit_required_statement"])
         if c.passed:
             passed.append(c.name)
