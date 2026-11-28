@@ -33,6 +33,15 @@ def _ev(doc: str, pages, quote: str, out: list[dict]) -> bool:
 ALN_RE = re.compile(r"\b\d{2}\.(?:\d{3}|[A-Z]\d{2}|U\d{2})\b")
 
 
+SUBTOTAL_RE = re.compile(r"^\s*(sub-?\s*total|total)\b", re.I)
+
+
+def split_subtotals(rows: list[dict]) -> tuple[list[dict], int]:
+    """Separates subtotal/total lines from program rows, judged by the program name or the start of the quote."""
+    keep = [r for r in rows if not (SUBTOTAL_RE.match(r.get("program") or "") or SUBTOTAL_RE.match(r.get("quote") or ""))]
+    return keep, len(rows) - len(keep)
+
+
 def sefa_output_budget(text: str) -> int:
     """Output-token cap for the SEFA read, scaled to the number of program rows (one listing number per row)."""
     rows = len(ALN_RE.findall(text))
@@ -70,6 +79,11 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
         futs = [pool.submit(adapter.complete, label, RULES_PREFIX, text, schema, effort, out)
                 for label, text, schema, out in jobs]
         sefa, fs, prior = [f.result() for f in futs]
+
+    # Real schedules print subtotal and agency-total lines between programs. If the read returns them as
+    # rows, the sum double-counts (Oakland FY2025: $138.6M summed vs $74.5M stated). Code drops them,
+    # deterministically, and the report says how many it set aside.
+    sefa["rows"], subtotal_rows = split_subtotals(sefa["rows"])
 
     findings: list[ReportFinding] = []
     passed: list[str] = []
@@ -171,4 +185,4 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
 
     ledger.mark_verified(len(findings))
     return Report(findings, passed, dropped, round(ledger.spent, 6), ledger.cost_per_verified_result,
-                  unconfirmed_by_second_read=unconfirmed[0])
+                  unconfirmed_by_second_read=unconfirmed[0], subtotal_rows_set_aside=subtotal_rows)

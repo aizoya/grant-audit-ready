@@ -182,3 +182,15 @@ def test_truncated_model_output_is_reported_not_crashed():
     status, body = handle_check({"docs": {"sefa": pdf, "statements": pdf, "prior": pdf}},
                                 env={}, ip="t-trunc", adapter_factory=Trunc)
     assert status == 413 and body["error"] == "too_long"
+
+
+def test_subtotal_and_agency_total_rows_are_set_aside():
+    from ember_ledger.pipeline import split_subtotals
+    rows = [
+        {"program": "Head Start", "assistance_listing": "93.600", "expended": 700, "quote": "Head Start 93.600 700"},
+        {"program": "Subtotal Continuum of Care Program", "assistance_listing": "14.267", "expended": 900, "quote": "Subtotal Continuum of Care Program 900"},
+        {"program": "TOTAL U.S. DEPARTMENT OF HEALTH AND HUMAN SERVICES", "assistance_listing": "93.778", "expended": 5000, "quote": "TOTAL U.S. DEPARTMENT OF HEALTH AND HUMAN SERVICES 5,000"},
+        {"program": "Totally Fictional Program", "assistance_listing": "10.001", "expended": 1, "quote": "Totally Fictional Program 10.001 1"},
+    ]
+    keep, n = split_subtotals(rows)
+    assert n == 2 and [r["assistance_listing"] for r in keep] == ["93.600", "10.001"]
