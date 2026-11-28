@@ -194,3 +194,19 @@ def test_subtotal_and_agency_total_rows_are_set_aside():
     ]
     keep, n = split_subtotals(rows)
     assert n == 2 and [r["assistance_listing"] for r in keep] == ["93.600", "10.001"]
+
+
+def test_merge_sefa_pages_takes_grand_total_and_all_rows():
+    from ember_ledger.pipeline import merge_sefa_pages
+    parts = [
+        {"rows": [{"program": "A", "assistance_listing": "10.727", "expended": 5, "quote": "A 5"}], "stated_total": 0,
+         "stated_total_quote": "", "fiscal_year_start": "2024-07-01", "fiscal_year_end": "2025-06-30"},
+        {"rows": [{"program": "B", "assistance_listing": "14.218", "expended": 7, "quote": "B 7"}], "stated_total": 14_675_272,
+         "stated_total_quote": "TOTAL U.S. DEPARTMENT OF HOUSING 14,675,272"},
+        {"rows": [], "stated_total": 74_549_193, "stated_total_quote": "TOTAL EXPENDITURES OF FEDERAL AWARDS 74,549,193"},
+        {"rows": [], "stated_total": 99_000_000, "stated_total_quote": ""},  # no quote: ignored
+    ]
+    m = merge_sefa_pages(parts)
+    assert [r["program"] for r in m["rows"]] == ["A", "B"]
+    assert m["stated_total"] == 74_549_193 and m["fiscal_year_end"] == "2025-06-30"
+    assert "audit_required_statement" not in m

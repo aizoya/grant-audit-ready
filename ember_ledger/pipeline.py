@@ -42,6 +42,25 @@ def split_subtotals(rows: list[dict]) -> tuple[list[dict], int]:
     return keep, len(rows) - len(keep)
 
 
+PER_PAGE_ROWS = 25
+
+
+def merge_sefa_pages(parts: list[dict]) -> dict:
+    """Merges per-page SEFA reads: all rows in page order; the grand total is the largest stated total
+    that came with a quote (agency subtotals are smaller); dates and the audit-required statement come
+    from the first page that has them."""
+    out = {"rows": [r for p in parts for r in p.get("rows", [])], "stated_total": 0, "stated_total_quote": ""}
+    for p in parts:
+        if (p.get("stated_total_quote") or "").strip() and p.get("stated_total", 0) > out["stated_total"]:
+            out["stated_total"], out["stated_total_quote"] = p["stated_total"], p["stated_total_quote"]
+    for key in ("fiscal_year_start", "fiscal_year_end"):
+        out[key] = next((p[key] for p in parts if p.get(key)), "")
+    stated = next((p for p in parts if (p.get("audit_required_quote") or "").strip()), None)
+    if stated is not None:
+        out["audit_required_statement"], out["audit_required_quote"] = stated.get("audit_required_statement"), stated["audit_required_quote"]
+    return out
+
+
 def sefa_output_budget(text: str) -> int:
     """Output-token cap for the SEFA read, scaled to the number of program rows (one listing number per row)."""
     rows = len(ALN_RE.findall(text))
@@ -70,15 +89,24 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
     # A fixed 2,000-token cap truncated the JSON on the City of Oakland FY2025 SEFA (110 rows).
     sefa_out = sefa_output_budget(sefa_text)
     prior_out = max(2000, min(6000, len(prior_text) // 3))
-    jobs = [("extract_sefa", sefa_text, SEFA_SCHEMA, sefa_out),
-            ("extract_statements", fs_text, STATEMENTS_SCHEMA, 800),
-            ("extract_prior", prior_text, PRIOR_AUDIT_SCHEMA, prior_out)]
-    # The three reads are independent, so they run at the same time (the ledger is thread-safe).
+    # A long schedule (Oakland FY2025: ~70 programs over 4 pages) read in one call came back incomplete on
+    # some runs (about 20 rows). Long schedules are read one page per call and merged in code.
+    per_page = len(docs["sefa"]) > 1 and len(ALN_RE.findall(sefa_text)) > PER_PAGE_ROWS
+    if per_page:
+        sefa_jobs = [("extract_sefa", f"[page {i}]\n{p}", SEFA_SCHEMA, sefa_output_budget(p))
+                     for i, p in enumerate(docs["sefa"], 1)]
+    else:
+        sefa_jobs = [("extract_sefa", sefa_text, SEFA_SCHEMA, sefa_out)]
+    jobs = sefa_jobs + [("extract_statements", fs_text, STATEMENTS_SCHEMA, 800),
+                        ("extract_prior", prior_text, PRIOR_AUDIT_SCHEMA, prior_out)]
+    # The reads are independent, so they run at the same time (the ledger is thread-safe).
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
         futs = [pool.submit(adapter.complete, label, RULES_PREFIX, text, schema, effort, out)
                 for label, text, schema, out in jobs]
-        sefa, fs, prior = [f.result() for f in futs]
+        results = [f.result() for f in futs]
+    *sefa_parts, fs, prior = results
+    sefa = merge_sefa_pages(sefa_parts) if per_page else sefa_parts[0]
 
     # Real schedules print subtotal and agency-total lines between programs. If the read returns them as
     # rows, the sum double-counts (Oakland FY2025: $138.6M summed vs $74.5M stated). Code drops them,
@@ -117,7 +145,9 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
             dropped += 1
 
     # 3. Threshold statement (needs fiscal year start)
-    if sefa.get("fiscal_year_start") and "audit_required_statement" in sefa:
+    # Only when the schedule actually says whether an audit is required (a quote), not a filled-in default.
+    if (sefa.get("fiscal_year_start") and sefa.get("audit_required_statement") is not None
+            and (sefa.get("audit_required_quote") or "").strip()):
         c = checks.check_threshold(date.fromisoformat(sefa["fiscal_year_start"]), sefa["stated_total"], sefa["audit_required_statement"])
         if c.passed:
             passed.append(c.name)
