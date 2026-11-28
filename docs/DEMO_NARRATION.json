@@ -1,5 +1,5 @@
 {
- "voice_note": "male ElevenLabs voice; v2 take generated Nov 27 (86.5 s, Justin Case, eleven_v4) after scene 6 was updated for the 18/18 results. Scene sr (real Oakland report) added Nov 28 in the same voice (Justin Case, eleven_v4).",
+ "voice_note": "male ElevenLabs voice; v2 take generated Nov 27 (86.5 s, Justin Case, eleven_v4) after scene 6 was updated for the 18/18 results. Scene sr (real Oakland report) added Nov 28 in the same voice (Justin Case, eleven_v4). Scene sr re-written Nov 28 (reviewer: total tied out in 3 of 5 runs, withheld in 2); full single take re-voiced Nov 28 (Justin Case, eleven_v4).",
  "segments": [
   {
    "id": "s1",
@@ -24,7 +24,7 @@
   {
    "id": "sr",
    "sec": 26,
-   "text": "Now a real filing: the City of Oakland's published Single Audit for 2025, which includes FEMA disaster aid. Unmodified pages. Seven calls read a hundred and ten award lines, for half a cent. Code ties them to the stated seventy-four and a half million dollars, checks every award number against the official list, and finds each earlier finding followed up. In five live runs, no false alarms."
+   "text": "Now a real filing: the City of Oakland's published Single Audit for 2025, which includes FEMA disaster aid. Unmodified pages. Seven calls read a hundred and ten award lines, for half a cent, and every award number matched the official list. On this one public excerpt, the total tied out in three of five runs. In the other two, the app withheld the unverified result. One report, not a benchmark."
   },
   {
    "id": "s5",
