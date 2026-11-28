@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#071C45;      /* AIZOYA navy page */
@@ -30,7 +30,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:500;color:var(--ink);margin:0}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:500;color:var(--ink);margin:0}
 h1{font-size:clamp(44px,7.2vw,88px);line-height:.98;letter-spacing:-.02em;max-width:11ch}
 h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.01em;margin-bottom:14px}
 h3{font-size:22px;line-height:1.2;margin-bottom:6px}
@@ -53,20 +53,20 @@ header.top img{height:26px;display:inline-block;vertical-align:middle}
 .hero{padding:64px 0 48px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:36px}}
-.hero .lead{font:400 21px/1.55 'Space Grotesk',Arial,sans-serif;color:#C9D6F0;margin:22px 0 28px;max-width:34em}
+.hero .lead{font:400 21px/1.55 Inter,system-ui,sans-serif;color:#C9D6F0;margin:22px 0 28px;max-width:34em}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .byline{margin-top:26px;font-size:14px;color:var(--mute)}
 
 .sheet{position:relative;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;box-shadow:0 1px 0 var(--rule),0 24px 40px -28px rgba(11,31,68,.45);margin:0}
 .sheet .folio{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1.5px solid var(--ink);font:600 14px Inter,sans-serif;color:var(--ink)}
 .sheet .folio span:last-child{color:var(--brick)}
-.sheet .body{margin:0;padding:6px 20px 8px 56px;font:400 17px/28px 'Space Grotesk',Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:repeating-linear-gradient(to bottom,transparent 0 27px,#D9E2EC 27px 28px);background-position:0 6px;position:relative;min-height:224px}
+.sheet .body{margin:0;padding:6px 20px 8px 56px;font:400 17px/28px Inter,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:repeating-linear-gradient(to bottom,transparent 0 27px,#D9E2EC 27px 28px);background-position:0 6px;position:relative;min-height:224px}
 .sheet .body::before{content:"";position:absolute;left:40px;top:0;bottom:0;width:1px;background:var(--brick);opacity:.45}
 .sheet mark{color:var(--ink);background:linear-gradient(var(--gold-soft),var(--gold-soft)) no-repeat 0 100%/0 100%;border-bottom:2px solid var(--gold);padding:0 1px;animation:hl 900ms .6s ease-out forwards}
 @keyframes hl{to{background-size:100% 100%}}
 @media(prefers-reduced-motion:reduce){.sheet mark{animation:none;background-size:100% 100%}}
 .sheet .margin{margin:0;padding:14px 20px 16px 56px;border-top:1px solid var(--rule);font-size:15px;line-height:1.5;color:var(--ink);max-width:none}
-.sheet .margin b{font-family:'Space Grotesk',Arial,sans-serif;font-weight:600;font-size:17px;display:block}
+.sheet .margin b{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:17px;display:block}
 .sheet .margin .tick{color:var(--brick);font-weight:700;margin-right:6px}
 
 /* teaser slot: shown only when /teaser.mp4 exists */
@@ -89,14 +89,14 @@ header.top img{height:26px;display:inline-block;vertical-align:middle}
 @media(max-width:700px){.cols>div{border-right:0;border-bottom:1px solid var(--rule);padding:0 0 18px;margin:0 0 18px}.cols>div:last-child{border-bottom:0}}
 .cols p{color:#C9D6F0}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px}
-.steps>div::before{counter-increment:s;content:counter(s);display:block;font:500 54px/1 'Space Grotesk',Arial,sans-serif;color:var(--gold);margin-bottom:6px}
+.steps>div::before{counter-increment:s;content:counter(s);display:block;font:500 54px/1 Inter,system-ui,sans-serif;color:var(--gold);margin-bottom:6px}
 .steps p{color:#C9D6F0}
 .aside{margin-top:36px;padding:14px 18px;border-left:3px solid var(--gold);background:rgba(215,176,106,.14);font-size:15px;max-width:72ch}
 
 table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font:600 14px Inter,sans-serif;color:var(--gold-ink);border-bottom:1.5px solid var(--ink)}
-td.n{font-family:'Space Grotesk',Arial,sans-serif;font-weight:600;font-size:19px;white-space:nowrap;padding-right:28px}
+td.n{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:19px;white-space:nowrap;padding-right:28px}
 td{color:#C9D6F0}
 
 /* ledger lines with leader dots, for the numbers */
@@ -104,7 +104,7 @@ td{color:#C9D6F0}
 .ledger li{display:flex;align-items:baseline;gap:10px;padding:10px 0}
 .ledger .dots{flex:1;border-bottom:2px dotted rgba(157,176,211,.5);transform:translateY(-4px)}
 .ledger .k{font-size:17px}
-.ledger .v{font:500 26px 'Space Grotesk',Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums}
+.ledger .v{font:500 26px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums}
 ul.t{margin:8px 0 0;padding-left:20px;max-width:64ch}ul.t li{margin:8px 0;color:#C9D6F0}
 .pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:6px 16px;font:600 14px Inter,sans-serif;margin:6px 8px 0 0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px 48px}
