@@ -43,7 +43,7 @@ def test_rate_limit():
 
 def test_roundtrip_with_recorded_docs():
     import json, pathlib
-    run = json.loads(pathlib.Path("public/demo-runs.json").read_text())[1]  # arithmetic scenario
+    run = next(r for r in json.loads(pathlib.Path("public/demo-runs.json").read_text()) if r["id"] == "arithmetic")
     p = {"docs": {k: pdf([ln for pg in v for ln in pg.splitlines()]) for k, v in run["docs"].items()}}
     st, b = webapi.handle_check(p, env={}, adapter_factory=lambda led: RegexAdapter(led))
     assert st == 200 and b["ok"] and set(b["docs"]) == set(webapi.SLOTS)

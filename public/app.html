@@ -62,6 +62,7 @@ h2{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(28px,4vw,44px);l
 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-bottom:10px}
 .tag.clean{background:rgba(74,214,160,.16);color:var(--ok)}
 .tag.issue{background:rgba(255,204,102,.16);color:var(--warn)}
+.tag.real{background:rgba(120,170,255,.18);color:#9cc2ff}
 /* result viewer */
 #result{margin-top:28px;display:none}
 .meter{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
@@ -123,7 +124,7 @@ footer img{height:26px;display:block;margin-bottom:12px}
   <div class="cta"><a class="btn primary" href="#try">Run a sample check</a><a class="btn ghost" href="#upload">Check your own PDFs</a></div>
   <div class="badges">
     <span class="badge">United States federal awards (2 CFR 200, Subpart F)</span>
-    <span class="badge">Synthetic demo data only</span>
+    <span class="badge">Synthetic samples plus one real public report</span>
     <span class="badge">Powered by Meta Muse Ember</span>
     <span class="badge">Readiness aid, not an audit opinion</span>
   </div>
@@ -133,7 +134,7 @@ footer img{height:26px;display:block;margin-bottom:12px}
   <div class="judge">
     <div class="kicker">For judges: see it in 60 seconds</div>
     <ol>
-      <li>Pick any sample below. Each one is a real recorded Muse Ember run on a synthetic package.</li>
+      <li>Pick any sample below. Each one is a recorded live Muse Ember run: four synthetic packages and one real, published Single Audit (City of Oakland, FY2025).</li>
       <li>Click a finding. The exact quote is highlighted in the source page, and the code verified it before showing you.</li>
       <li>Read the cost meter: what this report cost, and how many model calls it took.</li>
       <li>Optional: upload your own synthetic PDFs to run the live model.</li>
@@ -144,7 +145,7 @@ footer img{height:26px;display:block;margin-bottom:12px}
 <section id="try" class="alt"><div class="wrap">
   <div class="kicker">Live demo</div>
   <h2>Pick a package. Watch it get checked.</h2>
-  <p class="sub">Four synthetic packages, four outcomes. The AI only reads and quotes. Plain code does the math, applies the rules and verifies every quote. A finding with no verified quote is dropped, and we count the drops.</p>
+  <p class="sub">One real public report and four synthetic packages. The AI only reads and quotes. Plain code does the math, applies the rules and verifies every quote. A finding with no verified quote is dropped, and we count the drops.</p>
   <div class="grid g4" id="scns" role="group" aria-label="Sample packages"></div>
   <div id="result" aria-live="polite">
     <div class="meter" id="meter"></div>
@@ -211,13 +212,13 @@ footer img{height:26px;display:block;margin-bottom:12px}
     <thead><tr><th>Check</th><th>Template A (5 packs)</th><th>Template B (5 packs, different wording)</th></tr></thead>
     <tbody>
       <tr><td class="n">Arithmetic</td><td>5 / 5</td><td>5 / 5</td></tr>
-      <tr><td class="n">Award number</td><td>5 / 5</td><td>3 / 5 (measured with a 3-program reference list; see the 120-package run above for the official list)</td></tr>
+      <tr><td class="n">Award number</td><td>5 / 5</td><td>3 / 5 with an early 3-program list; 18 / 18 with the official list in the 120-package run above</td></tr>
       <tr><td class="n">Dates</td><td>5 / 5</td><td>5 / 5</td></tr>
       <tr><td class="n">Audit threshold</td><td>5 / 5</td><td>5 / 5</td></tr>
       <tr><td class="n">Prior finding unanswered</td><td>not measured</td><td>5 / 5</td></tr>
       <tr><td class="n">False alarms on clean packs</td><td>0 / 10 runs</td><td>0 / 10 runs</td></tr>
     </tbody></table></div>
-  <p class="note">About $0.0004 per report. Template B was used to find and fix two logic bugs, so it is no longer fully held out. The model has not yet read a real filing; three real public reports were used to test the page splitter only.</p>
+  <p class="note">About $0.0004 per report. Template B was used to find and fix two logic bugs, so it is no longer fully held out. Real filings: the City of Oakland FY2025 Single Audit excerpt (110 award lines) ran live 5 times in a row on Nov 28 with 0 false findings; the total tied out on 3 runs and could not be verified on 2, which the report counts as dropped. One report is not a benchmark.</p>
 </div></section>
 
 <section id="pricing" class="alt"><div class="wrap">
@@ -302,7 +303,7 @@ function pick(id){
 }
 fetch("/demo-runs.json").then(r=>r.json()).then(d=>{
   RUNS=d;
-  $("#scns").innerHTML=d.map(r=>`<button class="card scn" data-id="${r.id}" aria-pressed="false"><span class="tag ${r.report.findings.length?"issue":"clean"}">${r.report.findings.length?"Issue found":"Clean"}</span><h3>${esc(r.title)}</h3><p>${esc(r.blurb)}</p></button>`).join("");
+  $("#scns").innerHTML=d.map(r=>`<button class="card scn" data-id="${r.id}" aria-pressed="false"><span class="tag ${r.synthetic===false?"real":r.report.findings.length?"issue":"clean"}">${r.synthetic===false?"Real public report":r.report.findings.length?"Issue found":"Clean"}</span><h3>${esc(r.title)}</h3><p>${esc(r.blurb)}</p></button>`).join("");
   document.querySelectorAll(".scn").forEach(b=>b.addEventListener("click",()=>pick(b.dataset.id)));
 }).catch(()=>{$("#scns").innerHTML='<p class="note">Sample runs could not load. Reload the page.</p>';});
 
