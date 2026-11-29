@@ -14,5 +14,6 @@ Notes
 - Never show real grantee data. Use the synthetic samples only.
 - The 3-minute judging demo video is a separate, longer file. This teaser is for the front page.
 - Final: no presenter (HeyGen quota used). 48 s captioned screen film with an ElevenLabs voiceover (voice Olive Lark, one take, 640 credits); scripts/teaser/film.html + record.py.
+- Nov 28-29 update: the on-screen Oakland row now reads "total tied out in 3 of 5 runs" (visuals re-recorded; audio unchanged, it never made the claim).
 - Nov 28 update: the cost scene was re-voiced (same voice, one new line) because "nine of eighteen" was out of date. The film is now 53 s; other lines are the original take.
 - Burn in captions so it works muted on a phone.
