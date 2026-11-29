@@ -52,6 +52,9 @@ async def main():
             t = asyncio.create_task(captions(pg, seg[sid], 0))
             await acts()
             await t
+        # title card: the first frames must name the app (no blank white page)
+        await pg.set_content("""<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#071C45,#102B56);color:#fff;font-family:Inter,system-ui,sans-serif;text-align:center"><div style="font-size:112px;font-weight:800;letter-spacing:-2px">Grant Audit Ready</div><div style="margin-top:28px;font-size:40px;font-weight:500;color:#9fd0ff">Single Audit readiness check for grantees</div><div style="margin-top:56px;font-size:28px;font-weight:600;color:#D7B06A">Built on Meta Muse Ember \u00b7 Meta Muse Ember Hackathon \u00b7 AIZOYA</div></body>""")
+        await pg.wait_for_timeout(1800)
         # s1: front page hero
         await pg.goto(base + "index.html"); await pg.wait_for_timeout(500)
         async def a1(): await asyncio.sleep(0.1)
