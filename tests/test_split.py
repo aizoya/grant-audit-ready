@@ -89,3 +89,51 @@ class CorrectiveActionTests(unittest.TestCase):
                  "Schedule of Findings and Questioned Costs\n2024-001 condition", "CORRECTIVE ACTION PLAN (UNAUDITED)\n2024-001 we will fix it"]
         parts = split_package(pages)
         self.assertEqual(len(parts["prior"]), 2)
+
+
+# --- real-filing patterns found by running 26 public FAC reports (Nov 30 2026) ---
+def _table(n=5):
+    rows = "\n".join(f"Program {i} 93.{600 + i} 12-3 ${(i + 1) * 100_000:,}" for i in range(n))
+    return "Federal Agency\n(Pass-Through Agency)\nFederal Program\nALN\nNumber\nExpenditures\n" + rows
+
+
+def test_title_below_a_see_notes_footer_is_found():
+    from ember_ledger.split import page_role
+    page = "See notes to the financial statements.\n12\nHomebase\n(a nonprofit)\nSchedule of Expenditures of Federal Awards\nrow"
+    assert page_role(page) == "sefa"
+
+
+def test_state_and_federal_title_is_found():
+    from ember_ledger.split import page_role
+    assert page_role("TOWN\nSCHEDULE OF EXPENDITURES OF FEDERAL AND STATE AWARDS\nFor The Year Ended June 30") == "sefa"
+
+
+def test_award_table_without_its_title_is_found_after_statements():
+    from ember_ledger.split import page_role
+    assert page_role(_table(), current="statements") == "sefa"
+
+
+def test_auditor_paragraph_naming_the_schedule_is_not_the_schedule():
+    from ember_ledger.split import page_role
+    page = "Report on Supplementary Information\nOur audit was conducted for forming an opinion.\nThe accompanying schedule of expenditures of federal awards is presented for purposes of additional analysis"
+    assert page_role(page) != "sefa"
+
+
+def test_findings_page_with_award_numbers_is_not_a_table():
+    from ember_ledger.split import page_role
+    page = "Schedule of Findings and Questioned Costs\nFederal program 93.600 Head Start\n" + "Finding 2024-001 93.601 ok\n" * 5
+    assert page_role(page, current="prior") == "prior"
+
+
+def test_long_statements_keep_the_opinion_and_primary_statements_and_drop_notes():
+    from ember_ledger.split import trim_statements, MAX_PART_PAGES
+    pages = ["Independent Auditor's Report\nopinion text " * 3, "Statement of Activities\nrevenue 1,000"]
+    pages += ["Notes to Financial Statements\nnote text " + "x" * 3000] * 60
+    out = trim_statements(pages)
+    assert len(out) == 2 and "Statement of Activities" in out[1] and len(out) <= MAX_PART_PAGES
+
+
+def test_short_statements_are_left_alone():
+    from ember_ledger.split import trim_statements
+    pages = ["Statement of Activities\nrevenue", "Notes to Financial Statements\nnote"]
+    assert trim_statements(pages) == pages
