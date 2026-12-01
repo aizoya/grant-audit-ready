@@ -17,7 +17,7 @@ Scoring weights (from the participant guide): Impact 30%, Use of Meta AI tooling
 A grantee-side Single Audit readiness checker. The model (`muse-ember-1.0`) extracts values with exact quotes. Deterministic code does the rules, arithmetic and quote verification. A finding without a verified quote is dropped. Every run shows a cost meter. Scanned PDFs are read twice with different prompts and a finding is kept only if both reads agree.
 
 ## Facts we can prove (verify them)
-- 69 automated tests pass.
+- 92 automated tests pass (re-run Dec 1, 2026 at 74bdc62).
 - Recorded live batch: 120 synthetic packages, 360 calls, 0 errors, total $0.056152, $0.000468 per package, about 167 packages per minute (re-run Nov 26, 2026 with the official ALN list).
 - Recall in that run: arithmetic 18/18, date 18/18, threshold 18/18, prior finding omitted 18/18, award number 18/18 on the Nov 27 re-run (10/18 on Nov 26; the rule fixes were tuned on these packages, and a 120-package holdout with new seeds was also 18/18), false alarms 0 of 30 clean packages, with the official SAM.gov list (2,644 programs, Nov 21, 2026). Found during this re-run: `data/aln.csv` was gitignored, so the deployed functions silently used the 3-program fallback and flagged 30/30 clean packages; fixed in fa058d6 (file now tracked and bundled), then re-run.
 - False alarms: 0 flagged of 30 clean packages.
@@ -29,10 +29,10 @@ A grantee-side Single Audit readiness checker. The model (`muse-ember-1.0`) extr
 - The 120-package result is an earlier synthetic test, not proof on real filings.
 - Template B was used to fix bugs, so it is no longer fully held out.
 - Market size and prices ($49 per package, firm plan) are not validated. Market numbers are left off the public page on purpose.
-- Credits: $10 limit; going over disqualifies. Spend so far is tracked in the Meta Usage page.
+- Credits: $10 limit; going over disqualifies. Meta Usage page, muse-ember-1.0, Nov 23 to Dec 1: billed spend $0.00, 1.6M input and 1.3M output tokens, 4.1k requests.
 - App Store and Google Play are "coming soon" only.
 - Default branch is still `claude/foundation`; the submitted branch is not chosen yet.
-- The 53-second teaser (AI voice, captions, no presenter) is on the front page. The judging demo video (2:13, v3, includes the Oakland real report) is recorded but not yet uploaded.
+- The 53-second teaser (AI voice, captions, no presenter) is on the front page. The judging demo video (about 2:13, includes the Oakland real report) is recorded but not yet uploaded, so reviewers cannot watch it yet.
 
 ## Questions for reviewers
 1. Score each criterion 1-10 and give one sentence why.
@@ -41,7 +41,7 @@ A grantee-side Single Audit readiness checker. The model (`muse-ember-1.0`) extr
 4. What would a CPA or grants officer say is missing before paying for it?
 5. Which claim on the page is weakest or could be read as overclaiming?
 6. List anything in the submission checklist we may have missed (video, repo, description, token trace, Usage screenshot, trajectory JSON if Muse Code was used).
-7. Top three fixes, ordered by score gained per hour, with 7 days left.
+7. Top three fixes, ordered by score gained per hour, with about one day left (closes Dec 2, 6:00 PM PT).
 
 ## Ready-to-paste prompt (P)
 Copy everything between the lines into the reviewer's chat, with the repo link and the live link.
