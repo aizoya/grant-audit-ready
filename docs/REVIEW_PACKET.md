@@ -18,7 +18,7 @@ A grantee-side Single Audit readiness checker. The model (`muse-ember-1.0`) extr
 
 ## Facts we can prove (verify them)
 - 92 automated tests pass (re-run Dec 1, 2026 at 74bdc62).
-- Recorded live batch: 120 synthetic packages, 360 calls, 0 errors, total $0.056152, $0.000468 per package, about 167 packages per minute (re-run Nov 26, 2026 with the official ALN list).
+- Recorded live batch (public/batch-run.json, Nov 27, 2026, official ALN list): 120 synthetic packages, 360 calls, 0 errors, total $0.055039, $0.000459 per package, 179 packages per minute in parallel. An earlier Nov 26 run measured $0.056152 and about 167 per minute.
 - Recall in that run: arithmetic 18/18, date 18/18, threshold 18/18, prior finding omitted 18/18, award number 18/18 on the Nov 27 re-run (10/18 on Nov 26; the rule fixes were tuned on these packages, and a 120-package holdout with new seeds was also 18/18), false alarms 0 of 30 clean packages, with the official SAM.gov list (2,644 programs, Nov 21, 2026). Found during this re-run: `data/aln.csv` was gitignored, so the deployed functions silently used the 3-program fallback and flagged 30/30 clean packages; fixed in fa058d6 (file now tracked and bundled), then re-run.
 - False alarms: 0 flagged of 30 clean packages.
 - Scanned-mode live probe: $0.0024, 11 seconds.
