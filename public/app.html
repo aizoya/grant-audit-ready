@@ -279,7 +279,7 @@ function render(run,selected){
    `<div class="m"><b>${rep.dropped_unverified}</b><span>Dropped (no verified quote)</span></div>`;
   let h="";
   if(!rep.findings.length){
-    h+=`<div class="okbox"><b>No findings.</b> Every check we run passed on this package.</div>`;
+    h+=rep.dropped_unverified?`<div class="okbox"><b>No findings.</b> Every check that could be verified passed; ${rep.dropped_unverified} result${rep.dropped_unverified>1?"s":""} without a verified quote ${rep.dropped_unverified>1?"were":"was"} withheld.</div>`:`<div class="okbox"><b>No findings.</b> Every check we run passed on this package.</div>`;
   }
   rep.findings.forEach((f,i)=>{
     h+=`<div class="finding${i===selected?" sel":""}" data-i="${i}" tabindex="0" role="button">
