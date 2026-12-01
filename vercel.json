@@ -2,7 +2,7 @@
   "functions": {
     "api/check.py": {
       "includeFiles": "{ember_ledger,data}/**",
-      "maxDuration": 60
+      "maxDuration": 300
     },
     "api/batch.py": {
       "includeFiles": "{ember_ledger,data}/**",

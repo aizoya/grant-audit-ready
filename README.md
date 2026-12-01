@@ -34,7 +34,7 @@ Muse Code was not used.
 |---|---|
 | 120 synthetic packages, live Ember (360 calls) | 18/18 seeded errors caught in every category; 0 of 30 clean packages flagged; $0.055 total |
 | Holdout: 120 new packages, never used for tuning | 18/18 in every category; 0 of 30 clean flagged; $0.055 |
-| Real report: City of Oakland FY2025 excerpt (110 award lines), 5 runs | 0 false findings; total tied out in 3 runs, withheld (not guessed) in 2; about $0.005 per run |
+| Real report: City of Oakland FY2025 excerpt (110 award lines) | Nov 28, 5 runs: 0 false findings; total tied out in 3, withheld (not guessed) in 2. Dec 1: one false finding found live and fixed; then 5 of 5 runs with 0 findings and the total tied out (records: `public/oakland-live-runs.json`). About half a cent per run |
 | Real report: Western South Dakota Community Action | exposed 2 false alarms, now fixed |
 
 The benchmark documents are synthetic. Two real reports are a sanity check, not proof on real filings. Details and every caveat are in the development log below.
@@ -114,6 +114,13 @@ prior findings pp. 164-167 and 177-179. What happened, in order:
   not shown); 110 award numbers matched the official list; 3 prior findings referenced; about $0.005 and 7 calls per run.
 - Not covered: the auditor's own published finding 2025-002 (FEMA, $113,551 duplicate payroll charges) is about the audit
   results, which this tool does not re-judge. One report, no independent ground truth for the readiness checks.
+
+**Dec 1, 2026: one-click live runs and a fix.** The app now runs the Oakland excerpt live with one click. The first live click
+showed a false finding: the model quoted the "TOTAL GOVERNMENTAL ACTIVITIES" row of a statement in thousands ($221,484, all grants)
+as federal revenue. Fix (`225a26c`, test added): the awards-vs-statements comparison runs only on a figure quoted from a line about
+federal revenue with the amount printed in it; otherwise it is skipped and counted as dropped. Then 5 live runs in a row: 0 findings,
+the awards total tied out in all 5, 115 checks passed each, $0.0048 to $0.0057 per run. Every run is recorded in
+`public/oakland-live-runs.json`, including the one with the false finding.
 
 ### Scanned documents (added Nov 25)
 A PDF with no text layer is sent to Muse Ember as a native PDF input (page images). It is read twice with different instructions.
