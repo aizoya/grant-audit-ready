@@ -45,6 +45,10 @@ def split_subtotals(rows: list[dict]) -> tuple[list[dict], int]:
 PER_PAGE_ROWS = 25
 # The audit-required sentence must be about the audit requirement itself. Oakland FY2025: the model quoted a
 # note saying the Port's expenditures "are not included in the SEFA" and read it as "audit not required".
+# The statements figure must come from a line about federal revenue, with the amount printed in it. Oakland FY2025
+# (live, Dec 1): the model quoted the "TOTAL GOVERNMENTAL ACTIVITIES" row of a statement in thousands (all grants,
+# not federal only), which produced a false mismatch. Without such a line the comparison is skipped and counted.
+FEDERAL_REV_RE = re.compile(r"\bfederal\b", re.I)
 AUDIT_REQ_RE = re.compile(r"single audit|audit\s+(is|was|is not|was not)\s+(not\s+)?required|subject to .{0,40}audit", re.I)
 
 
@@ -169,7 +173,10 @@ def run(adapter, ledger: Ledger, docs: dict[str, list[str]], effort: str = "mini
 
     # 2. SEFA vs statements
     c = checks.check_sefa_vs_statements(sefa["stated_total"], fs["federal_revenue"])
-    if c.passed:
+    fq = fs.get("federal_revenue_quote") or ""
+    if not (FEDERAL_REV_RE.search(fq) and amount_in_quote(fs["federal_revenue"], fq)):
+        dropped += 1
+    elif c.passed:
         passed.append(c.name)
     else:
         ev = []

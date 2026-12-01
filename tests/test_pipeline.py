@@ -43,3 +43,16 @@ def test_fabricated_quotes_are_dropped_not_reported():
 def test_cost_is_tiny_and_metered():
     r, led = go()
     assert 0 < r.cost_usd < 0.01 and led.calls == 3
+
+
+def test_statements_figure_without_a_federal_line_is_not_compared():
+    # Oakland FY2025, Dec 1: a government-wide row in thousands was read as federal revenue.
+    class NonFederal(RegexAdapter):
+        def _extract_statements(self, doc):
+            out = super()._extract_statements(doc)
+            out["federal_revenue"], out["federal_revenue_quote"] = 221_484, "TOTAL GOVERNMENTAL ACTIVITIES 221,484"
+            return out
+    r, _ = go(NonFederal, fs_revenue=1_240_000)
+    assert "sefa_vs_statements" not in codes(r)
+    assert "sefa_vs_financial_statements" not in r.passed_checks
+    assert r.dropped_unverified >= 1
