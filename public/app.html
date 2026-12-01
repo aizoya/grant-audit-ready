@@ -288,7 +288,7 @@ function render(run,selected){
       <p class="why">${esc(f.message)}</p>`+
       f.evidence.map(e=>`<div class="q"><small>${esc(DOCS[e.doc]||e.doc)} &middot; page ${e.page}</small>${esc(e.quote)}</div>`).join("")+`</div>`;
   });
-  if(rep.passed_checks.length){h+=`<div class="passed">`+rep.passed_checks.map(p=>`<span>&#10003; ${esc(p.replace(/_/g," "))}</span>`).join("")+`</div>`;}
+  if(rep.passed_checks.length){const n={};rep.passed_checks.forEach(p=>n[p]=(n[p]||0)+1);h+=`<div class="passed">`+Object.keys(n).map(p=>`<span>&#10003; ${esc(checkLabel(p))}${n[p]>1?` &times;${n[p]}`:""}</span>`).join("")+`</div>`;}
   $("#findings").innerHTML=h;
   document.querySelectorAll(".finding").forEach(el=>{
     const go=()=>{const i=+el.dataset.i;const ev=rep.findings[i].evidence[0];if(ev)curDoc=ev.doc;render(cur,i);const m=document.querySelector("mark");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});};
@@ -305,6 +305,11 @@ function render(run,selected){
   $("#resnote").textContent = run.live
     ? "Live run on your upload with Muse Ember. Nothing was stored. Readiness aid only: not an audit opinion or legal advice."
     : `Recorded live run of Muse Ember (muse-ember-1.0) on ${run.synthetic===false?"one published public report (unmodified pages)":"a synthetic package"}, ${run.recorded_at}. Readiness aid only: not an audit opinion or legal advice.`;
+}
+function checkLabel(c){
+  if(c.startsWith("aln_"))return "Award number "+c.slice(4);
+  const m=c.match(/^prior_finding_(.+)_referenced$/);if(m)return "Prior finding "+m[1]+" answered";
+  return ({sefa_total:"Awards schedule adds up",sefa_vs_financial_statements:"Awards match the statements",threshold_applicability:"Single Audit threshold",auditor_report_date:"Auditor's report date",period_match:"Periods match"})[c]||c.replace(/_/g," ");
 }
 function pick(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
