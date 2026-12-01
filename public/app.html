@@ -53,6 +53,7 @@ h1{font-family:Inter,sans-serif;font-size:clamp(40px,7vw,78px);line-height:1.02;
 .btn.primary:hover{background:#2b8ff3}
 .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn.ls{background:transparent;color:var(--ink);border-color:var(--line);padding:10px 16px;font-size:14px}.btn.ls:hover{border-color:var(--gold);color:var(--gold)}.btn.ls:disabled,.btn.primary:disabled{opacity:.55;cursor:wait}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .badge{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--mute);background:rgba(16,43,86,.6)}
@@ -207,6 +208,7 @@ footer img{height:26px;display:block;margin-bottom:12px}
   <p class="sub" style="margin:18px 0 10px;font-size:15px">Or upload one combined audit report. We find the awards schedule, the financial statements and the findings inside it by their headings. Text PDFs only for now.</p>
   <div class="grid g3"><label class="drop" id="d-package"><b>One combined PDF</b><span id="n-package">Choose a PDF</span><input type="file" accept="application/pdf" data-slot="package"></label></div>
   <div style="margin-top:16px"><button class="btn primary" id="run" disabled>Run live check</button></div>
+  <div class="livesamples" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="sub" style="font-size:15px;margin:0">No files handy? Run one live now:</span><button class="btn ls" data-set="text">Synthetic text package</button><button class="btn ls" data-set="scanned">Synthetic scanned package</button><button class="btn ls" data-set="oakland">City of Oakland FY2025 (real)</button></div>
   <p class="sub" style="margin-top:14px;font-size:14px">No files handy? Synthetic samples (the awards total is off on purpose): scanned set <a href="/samples/scanned-sefa.pdf">awards schedule</a>, <a href="/samples/scanned-statements.pdf">statements</a>, <a href="/samples/scanned-prior.pdf">prior findings</a>; text set <a href="/samples/text-sefa.pdf">awards schedule</a>, <a href="/samples/text-statements.pdf">statements</a>, <a href="/samples/text-prior.pdf">prior findings</a>.</p>
   <div class="err" id="err" role="alert"></div>
 </div></section>
@@ -307,7 +309,7 @@ function render(run,selected){
   if(sc){sc.style.display=run.scanned&&run.scanned.length?"block":"none";
     if(run.scanned&&run.scanned.length)sc.textContent=(run.assurance||"")+" Scanned: "+run.scanned.map(k=>DOCS[k]||k).join(", ")+". Dropped because the second read disagreed: "+((rep.unconfirmed_by_second_read)||0)+".";}
   $("#resnote").textContent = run.live
-    ? "Live run on your upload with Muse Ember. Nothing was stored. Readiness aid only: not an audit opinion or legal advice."
+    ? "Live run with Muse Ember, just now. Nothing was stored. Readiness aid only: not an audit opinion or legal advice."
     : `Recorded live run of Muse Ember (muse-ember-1.0) on ${run.synthetic===false?"one published public report (unmodified pages)":"a synthetic package"}, ${run.recorded_at}. Readiness aid only: not an audit opinion or legal advice.`;
 }
 function checkLabel(c){
@@ -337,7 +339,7 @@ document.querySelectorAll(".drop input").forEach(inp=>inp.addEventListener("chan
   if(f){files[s]=f;$("#n-"+s).textContent=f.name;$("#d-"+s).classList.add("has");}
   $("#run").disabled=!(files.package||(files.sefa&&files.statements&&files.prior));
 }));
-$("#run").addEventListener("click",async()=>{
+async function runCheck(){
   const btn=$("#run"),err=$("#err");err.style.display="none";btn.disabled=true;btn.textContent="Checking…";
   try{
     let body;if(files.package){body={package:await b64(files.package)};}else{const docs={};for(const s of ["sefa","statements","prior"])docs[s]=await b64(files[s]);body={docs};}
@@ -350,7 +352,26 @@ $("#run").addEventListener("click",async()=>{
     $("#result").scrollIntoView({behavior:"smooth"});
   }catch(e){err.textContent=e.message;err.style.display="block";}
   btn.disabled=false;btn.textContent="Run live check";
-});
+}
+$("#run").addEventListener("click",runCheck);
+
+/* one-click live samples: load the public sample PDFs into the slots, then run the same live check */
+const SETS={text:"/samples/text-",scanned:"/samples/scanned-",oakland:"/samples/real/oakland-fy2025-"};
+document.querySelectorAll(".ls").forEach(b=>b.addEventListener("click",async()=>{
+  const err=$("#err");err.style.display="none";
+  document.querySelectorAll(".ls").forEach(x=>x.disabled=true);
+  try{
+    delete files.package;$("#n-package").textContent="Choose a PDF";$("#d-package").classList.remove("has");
+    for(const s of ["sefa","statements","prior"]){
+      const r=await fetch(SETS[b.dataset.set]+s+".pdf");if(!r.ok)throw new Error("The sample could not load. Reload the page.");
+      const name=(SETS[b.dataset.set]+s+".pdf").split("/").pop();
+      files[s]=new File([await r.blob()],name,{type:"application/pdf"});
+      $("#n-"+s).textContent=name;$("#d-"+s).classList.add("has");
+    }
+    $("#run").disabled=false;await runCheck();
+  }catch(e){err.textContent=e.message;err.style.display="block";}
+  document.querySelectorAll(".ls").forEach(x=>x.disabled=false);
+}));
 
 /* batch run */
 fetch("/batch-run.json").then(r=>r.ok?r.json():null).then(b=>{
