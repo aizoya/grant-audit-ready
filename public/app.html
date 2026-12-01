@@ -344,7 +344,7 @@ async function runCheck(){
   try{
     let body;if(files.package){body={package:await b64(files.package)};}else{const docs={};for(const s of ["sefa","statements","prior"])docs[s]=await b64(files[s]);body={docs};}
     const r=await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    const j=await r.json();
+    let j;try{j=await r.json();}catch(_){throw new Error(r.status===504?"The model took longer than the server allows. Please try again in a moment.":"The check could not run. Please try again in a moment.");}
     if(!r.ok||!j.ok)throw new Error(j.message||"The check could not run.");
     curDoc=j.report.findings.length&&j.report.findings[0].evidence[0]?j.report.findings[0].evidence[0].doc:"sefa";
     render({docs:j.docs,report:j.report,calls:j.calls,live:true,scanned:j.scanned,assurance:j.assurance},j.report.findings.length?0:null);
