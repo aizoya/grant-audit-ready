@@ -56,6 +56,15 @@ class StubAdapter:
         return self.canned
 
 
+class OutputTruncated(Exception):
+    """The model hit max_output_tokens before finishing the JSON (document too long for one read)."""
+
+
+def _check_complete(resp: dict, label: str) -> None:
+    if resp.get("status") == "incomplete":
+        raise OutputTruncated(f"{label}: {resp.get('incomplete_details') or 'incomplete'}")
+
+
 class LiveAdapter:
     """Responses API adapter (base URL confirmed on dev.meta.ai quickstart: https://api.meta.ai/v1).
     Request shape follows the quickstart + docs; the structured-output field (text.format) and usage
@@ -88,5 +97,66 @@ class LiveAdapter:
         with urllib.request.urlopen(req, timeout=120) as r:
             resp = json.loads(r.read())
         self.ledger.record(label, Usage.from_responses_api(resp["usage"]))
+        _check_complete(resp, label)
         text = "".join(c.get("text", "") for o in resp.get("output", []) if o.get("type") == "message" for c in o.get("content", []))
-        return json.loads(text)
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError as e:
+            raise OutputTruncated(f"{label}: unparseable JSON ({e.msg})") from e
+
+
+READ_SCHEMA = {
+    "type": "object",
+    "properties": {"pages": {"type": "array", "items": {"type": "object", "properties": {
+        "page": {"type": "integer", "description": "1-based page number"},
+        "text": {"type": "string", "description": "Everything printed on that page, in reading order"}},
+        "required": ["page", "text"], "additionalProperties": False}}},
+    "required": ["pages"], "additionalProperties": False,
+}
+
+READ_PROMPTS = {
+    "a": ("Transcribe every page of this scanned document exactly as printed, in reading order. "
+          "Keep every number, symbol and punctuation mark exactly as shown. Do not correct, translate, "
+          "summarize or infer anything. If text is unreadable write [unreadable]. Return JSON only."),
+    "b": ("Read this scanned document page by page. For each page return all text line by line, "
+          "writing each table row on its own line with columns separated by ' | '. Copy numbers digit "
+          "for digit. Never fix or guess a value. If text is unreadable write [unreadable]. Return JSON only."),
+}
+EST_TOKENS_PER_PAGE = 2500  # conservative preflight guess for page image + text; real usage is recorded after the call
+
+
+def _read_pdf(self, label, raw, n_pages, variant="a", effort="minimal"):
+    """Native PDF input: the model reads the page images and returns a transcript per page.
+    Preflight uses a worst-case estimate; the ledger records real usage from the response."""
+    import base64 as _b64
+    import urllib.request
+
+    max_out = 900 * n_pages + 400
+    self.ledger.preflight(EST_TOKENS_PER_PAGE * n_pages + 400, max_out)
+    data = "data:application/pdf;base64," + _b64.b64encode(raw).decode()
+    body = {
+        "model": MODEL_ID,
+        "input": [{"type": "message", "role": "user", "content": [
+            {"type": "input_text", "text": READ_PROMPTS[variant]},
+            {"type": "input_file", "filename": "document.pdf", "file_data": data}]}],
+        "reasoning": {"effort": effort},
+        "max_output_tokens": max_out,
+        "text": {"format": {"type": "json_schema", "name": label, "schema": strictify(READ_SCHEMA), "strict": True}},
+        "temperature": 0,
+    }
+    req = urllib.request.Request(f"{self.BASE}/responses", data=json.dumps(body).encode(),
+                                 headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        resp = json.loads(r.read())
+    self.ledger.record(label, Usage.from_responses_api(resp["usage"]))
+    text = "".join(c.get("text", "") for o in resp.get("output", []) if o.get("type") == "message" for c in o.get("content", []))
+    pages = json.loads(text)["pages"]
+    out = [""] * n_pages
+    for pg in pages:
+        i = int(pg["page"]) - 1
+        if 0 <= i < n_pages:
+            out[i] = pg["text"]
+    return out
+
+
+LiveAdapter.read_pdf = _read_pdf

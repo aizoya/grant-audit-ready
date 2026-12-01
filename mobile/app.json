@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Grant Audit Ready",
+    "slug": "grant-audit-ready",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#071C45",
+    "ios": { "bundleIdentifier": "com.aizoya.grantauditready", "supportsTablet": true },
+    "android": {
+      "package": "com.aizoya.grantauditready",
+      "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#071C45" }
+    }
+  }
+}

@@ -150,3 +150,78 @@ def test_timeliness():
 def test_sefa_total():
     assert check_sefa_total([500_000, 750_000], 1_250_000).passed
     assert not check_sefa_total([500_000, 750_000], 1_300_000).passed
+
+
+def test_ledger_trace_rows_match_spend():
+    from ember_ledger.ledger import Ledger, Usage
+    led = Ledger()
+    led.record("extract_sefa", Usage(1000, 200, 400))
+    led.record("extract_fs", Usage(500, 100))
+    assert [r["call"] for r in led.trace] == [1, 2]
+    assert led.trace[0]["cached_tokens"] == 400 and led.trace[0]["tier"] == "short"
+    assert abs(sum(r["cost_usd"] for r in led.trace) - led.spent) < 1e-9
+
+
+def test_sefa_output_budget_scales_with_rows():
+    from ember_ledger.pipeline import sefa_output_budget
+    assert sefa_output_budget("Head Start 93.600 $1") == 2000
+    many = "\n".join(f"Program {i} 97.{i:03d} $100" for i in range(110))
+    assert 9000 <= sefa_output_budget(many) <= 14000
+
+
+def test_truncated_model_output_is_reported_not_crashed():
+    from ember_ledger.adapter import OutputTruncated
+    from ember_ledger.webapi import handle_check
+    import base64, pathlib
+    pdf = base64.b64encode(pathlib.Path("public/samples/text-sefa.pdf").read_bytes()).decode()
+
+    class Trunc:
+        def __init__(self, ledger): pass
+        def complete(self, *a, **k): raise OutputTruncated("extract_sefa: max_output_tokens")
+
+    status, body = handle_check({"docs": {"sefa": pdf, "statements": pdf, "prior": pdf}},
+                                env={}, ip="t-trunc", adapter_factory=Trunc)
+    assert status == 413 and body["error"] == "too_long"
+
+
+def test_subtotal_and_agency_total_rows_are_set_aside():
+    from ember_ledger.pipeline import split_subtotals
+    rows = [
+        {"program": "Head Start", "assistance_listing": "93.600", "expended": 700, "quote": "Head Start 93.600 700"},
+        {"program": "Subtotal Continuum of Care Program", "assistance_listing": "14.267", "expended": 900, "quote": "Subtotal Continuum of Care Program 900"},
+        {"program": "TOTAL U.S. DEPARTMENT OF HEALTH AND HUMAN SERVICES", "assistance_listing": "93.778", "expended": 5000, "quote": "TOTAL U.S. DEPARTMENT OF HEALTH AND HUMAN SERVICES 5,000"},
+        {"program": "Totally Fictional Program", "assistance_listing": "10.001", "expended": 1, "quote": "Totally Fictional Program 10.001 1"},
+    ]
+    keep, n = split_subtotals(rows)
+    assert n == 2 and [r["assistance_listing"] for r in keep] == ["93.600", "10.001"]
+
+
+def test_merge_sefa_pages_takes_grand_total_and_all_rows():
+    from ember_ledger.pipeline import merge_sefa_pages
+    parts = [
+        {"rows": [{"program": "A", "assistance_listing": "10.727", "expended": 5, "quote": "A 5"}], "stated_total": 0,
+         "stated_total_quote": "", "fiscal_year_start": "2024-07-01", "fiscal_year_end": "2025-06-30"},
+        {"rows": [{"program": "B", "assistance_listing": "14.218", "expended": 7, "quote": "B 7"}], "stated_total": 14_675_272,
+         "stated_total_quote": "TOTAL U.S. DEPARTMENT OF HOUSING 14,675,272"},
+        {"rows": [], "stated_total": 74_549_193, "stated_total_quote": "TOTAL EXPENDITURES OF FEDERAL AWARDS 74,549,193"},
+        {"rows": [], "stated_total": 99_000_000, "stated_total_quote": ""},  # no quote: ignored
+    ]
+    m = merge_sefa_pages(parts)
+    assert [r["program"] for r in m["rows"]] == ["A", "B"]
+    assert m["stated_total"] == 74_549_193 and m["fiscal_year_end"] == "2025-06-30"
+    assert "audit_required_statement" not in m
+
+
+def test_threshold_quote_must_be_about_the_audit_requirement():
+    from ember_ledger.pipeline import AUDIT_REQ_RE
+    assert AUDIT_REQ_RE.search("a Single Audit is required.")
+    assert AUDIT_REQ_RE.search("an audit was not required")
+    assert not AUDIT_REQ_RE.search("The Port's federal expenditures are not included in the SEFA because such "
+                                   "expenditures are audited and reported on separately.")
+
+
+def test_amount_must_be_printed_in_its_quote():
+    from ember_ledger.pipeline import amount_in_quote
+    assert amount_in_quote(107238, "10.727 24-DG-11052021-234 107,238$ -$ 107,238$")
+    assert not amount_in_quote(107258, "10.727 24-DG-11052021-234 107,238$")
+    assert amount_in_quote(0, "Program 10.001 -$")

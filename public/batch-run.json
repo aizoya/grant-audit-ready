@@ -1,0 +1,87 @@
+{
+ "model": "muse-ember-1.0",
+ "recorded_at": "2026-11-27",
+ "packages": 120,
+ "errors": 0,
+ "calls": 360,
+ "total_cost_usd": 0.055039,
+ "cost_per_package_usd": 0.000459,
+ "recall": {
+  "arithmetic": {
+   "found": 18,
+   "of": 18
+  },
+  "award_id": {
+   "found": 18,
+   "of": 18
+  },
+  "date": {
+   "found": 18,
+   "of": 18
+  },
+  "threshold": {
+   "found": 18,
+   "of": 18
+  },
+  "prior_finding_omitted": {
+   "found": 18,
+   "of": 18
+  }
+ },
+ "false_alarms": {
+  "packages": 30,
+  "flagged": 0
+ },
+ "reference_list": "official SAM.gov Assistance Listings (2,644 programs, file dated Nov 21, 2026)",
+ "runs": [
+  {
+   "seed": 4000,
+   "packages": 40,
+   "cost": 0.018427,
+   "award_id": "6/6"
+  },
+  {
+   "seed": 5000,
+   "packages": 40,
+   "cost": 0.018244,
+   "award_id": "6/6"
+  },
+  {
+   "seed": 6000,
+   "packages": 40,
+   "cost": 0.018368,
+   "award_id": "6/6"
+  }
+ ],
+ "server_seconds": 40.3,
+ "packages_per_minute": 179,
+ "holdout_run": {
+  "note": "seeds 7000, 8000, 9000: never used while the ALN rules were being tuned",
+  "packages": 120,
+  "calls": 360,
+  "errors": 0,
+  "total_cost_usd": 0.054772,
+  "recall": "18/18 on every check",
+  "false_alarms": {
+   "packages": 30,
+   "flagged": 0
+  }
+ },
+ "history": [
+  {
+   "date": "2026-11-26",
+   "award_id": "10/18",
+   "note": "first run on the official list"
+  },
+  {
+   "date": "2026-11-27",
+   "award_id": "15/18",
+   "note": "after unlisted-number rule"
+  },
+  {
+   "date": "2026-11-27",
+   "award_id": "18/18",
+   "note": "after whole-word and plural-folding fixes (final code 8258ca5)"
+  }
+ ]
+}
