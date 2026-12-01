@@ -1,0 +1,17 @@
+{
+  "report": "City of Oakland FY2025 Single Audit excerpt (unmodified pages; see public/samples/real/SOURCE.md)",
+  "model": "muse-ember-1.0",
+  "endpoint": "POST /api/check on grantaudit.aizoya.com (the same call the app's one-click 'City of Oakland FY2025 (real)' button makes)",
+  "recorded_at": "2026-12-01",
+  "cost_note": "Costs are computed from the token usage each response reported, at Meta's published muse-ember-1.0 rates; the hackathon account was billed $0.00 on event credits.",
+  "runs": [
+    {"build": "7b44498", "note": "before the fix", "findings": ["sefa_vs_statements: SEFA $74,549,193 vs statement figure $221,484"], "false_findings": 1, "sefa_total_tied_out": true, "dropped_unverified": 0, "checks_passed": 115, "cost_usd": 0.00621,
+     "diagnosis": "The model quoted the 'TOTAL GOVERNMENTAL ACTIVITIES' row of a statement in thousands (all grants, not federal revenue). Fixed in 225a26c: the statements figure is compared only when it is quoted from a line about federal revenue with the amount printed in it; otherwise the comparison is skipped and counted as dropped."},
+    {"build": "225a26c", "findings": [], "false_findings": 0, "sefa_total_tied_out": true, "dropped_unverified": 1, "checks_passed": 115, "cost_usd": 0.005629},
+    {"build": "225a26c", "findings": [], "false_findings": 0, "sefa_total_tied_out": true, "dropped_unverified": 1, "checks_passed": 115, "cost_usd": 0.00561},
+    {"build": "225a26c", "findings": [], "false_findings": 0, "sefa_total_tied_out": true, "dropped_unverified": 1, "checks_passed": 115, "cost_usd": 0.00476},
+    {"build": "225a26c", "findings": [], "false_findings": 0, "sefa_total_tied_out": true, "dropped_unverified": 1, "checks_passed": 115, "cost_usd": 0.004902},
+    {"build": "225a26c", "findings": [], "false_findings": 0, "sefa_total_tied_out": true, "dropped_unverified": 1, "checks_passed": 115, "cost_usd": 0.005742}
+  ],
+  "limits": "One report, no independent ground truth for the readiness checks. The dropped result in every run is the awards-vs-statements comparison: this excerpt's statements have no federal-revenue line to compare against."
+}
