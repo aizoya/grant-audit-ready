@@ -4,7 +4,8 @@ Evidence-linked Single Audit readiness checker for community grantees, built for
 The model only extracts values with exact quotes. Code does the rules, arithmetic and quote verification.
 Findings without a verified quote are dropped. Every run reports its cost.
 
-Status: synthetic data only; preview deployments on Vercel, no production deployment. See SCOPE.md, RULES.md, RESEARCH.md.
+**Live demo:** https://grantaudit.aizoya.com (app: https://grantaudit.aizoya.com/app.html). Public demo with recorded runs on synthetic samples and one real published Single Audit; a second real report was tested (see below). Readiness aid, not an audit opinion. See SCOPE.md, RULES.md, RESEARCH.md.
+**For judges:** the build branch is `claude/scanned-mode`. Submission text: docs/SUBMISSION.md. Benchmark: `public/batch-run.json`. Recorded demo runs: `public/demo-runs.json`.
 Run tests: `python3 -m pytest -q` · Build demo: `python3 build_demo.py`
 Secrets: the API key is read from the environment (`META_MODEL_API_KEY`); never commit it.
 
