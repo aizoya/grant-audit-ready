@@ -9,6 +9,15 @@ Findings without a verified quote are dropped. Every run reports its cost.
 Run tests: `python3 -m pytest -q` · Build demo: `python3 build_demo.py`
 Secrets: the API key is read from the environment (`META_MODEL_API_KEY`); never commit it.
 
+## Roadmap: from web app to phone app
+- **Now:** web app at grantaudit.aizoya.com, installable from the browser on a phone or computer.
+- **Started Dec 1, 2026:** native app in `mobile/` (Expo SDK 58, React Native, TypeScript). It shows the recorded runs with cost, findings and source quotes, and opens the web app for live checks. It typechecks and bundles for Android; it has not run on a device yet. See `mobile/README.md`.
+- **Next:** upload PDFs from the phone through the same server endpoint (`api/check.py`), so the API key and cost cap never leave the server; then TestFlight and Google Play testing.
+- **Then:** a CPA firm plan with review packs across many clients, and tests on more public Single Audit reports.
+
+## License
+Copyright (c) 2026 Franklyn Rosario (AIZOYA). All rights reserved. The source is public so the hackathon organizers and judges can review and run it; see `LICENSE`. Third-party pieces keep their own terms (see `LICENSE`).
+
 ## Eval (zero-spend extractor, not Ember)
 `python3 eval_run.py` injects synthetic errors and scores recall by category. Dev seeds tune; held-out seeds are scored once.
 Current gaps (honest): date 4/10, threshold-flip 0/10 (the stand-in extractor does not read "not required"), prior-finding rule needs a pack that contains the phrase. Numbers from the real model come after the first live run.
@@ -87,4 +96,4 @@ Three public Single Audit PDFs (Cameron Community Action Agency, Western South D
 - Western South Dakota: found the awards schedule (2 pages), statements and findings correctly.
 - Cameron: the awards table prints its title at the bottom of the page and the "Notes" page was mistaken for the schedule. Fixed by recognising the table header and treating Notes as a separate section.
 - Community Support Programs: the awards schedule is a rotated table with an unreadable text layer. Combined mode now says so instead of guessing, and points to scanned mode or separate uploads.
-- Not yet done: the model has not read these filings. The public demo also caps uploads (reports of 7 to 15 MB are too large for it).
+- At the time of this first look the model had not read these filings; Western South Dakota was read live later (see "First live run on a real public report"). The public demo also caps uploads (reports of 7 to 15 MB are too large for it).

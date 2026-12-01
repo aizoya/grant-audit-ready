@@ -1,0 +1,22 @@
+Grant Audit Ready
+Copyright (c) 2026 Franklyn Rosario, doing business as AIZOYA. All rights reserved.
+
+The source code in this repository is published so that the organizers and judges
+of the Meta Muse Ember Hackathon (Cerebral Valley), and anyone else, can read it,
+run it and evaluate it. No other license is granted. You may not copy, modify,
+distribute, sublicense or sell this software, or use it to offer a product or
+service, without written permission from AIZOYA (hello@aizoya.com).
+
+This notice does not limit any rights the hackathon's official rules grant to
+Meta or Cerebral Valley for submitted projects.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+It is a readiness aid, not an audit, an audit opinion or legal advice.
+
+Third-party material keeps its own terms:
+- data/aln.csv: Assistance Listings from SAM.gov, a U.S. government work (see data/aln.SOURCE.txt).
+- public/samples/real/: unmodified pages of the City of Oakland's published FY2025 Single Audit
+  report, a public record (see public/samples/real/SOURCE.md).
+- Inter font, loaded from Google Fonts: SIL Open Font License 1.1.
+- pypdf (Python dependency): BSD license. Expo, React and React Native (mobile/): MIT license.
+- Muse Ember and the Meta Model API are Meta products used under Meta's terms.
