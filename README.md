@@ -2,8 +2,8 @@
 
 **Catch the error before the auditor does.** A pre-audit screen for a nonprofit's or local government's Single Audit package, built on Meta's **Muse Ember** (muse-ember-1.0) during the Muse Ember Hackathon (first commit Nov 24, 2026).
 
-- **Live:** https://grantaudit.aizoya.com · **App:** https://grantaudit.aizoya.com/app.html (try a recorded run, or upload your own PDFs)
-- **Build branch:** `claude/scanned-mode` (this branch) · **Submission text:** `docs/SUBMISSION.md`
+- **Live:** https://grantaudit.aizoya.com · **App:** https://grantaudit.aizoya.com/app.html (open a recorded run, run a sample live with one click, or upload your own PDFs)
+- **Code:** the default branch carries the current build; the live site deploys from `claude/scanned-mode` · **Submission text:** `docs/SUBMISSION.md`
 - Readiness aid, not an audit opinion. Scope: `SCOPE.md` · Rules: `RULES.md` · Research: `RESEARCH.md`
 
 ## The problem
@@ -13,8 +13,8 @@ Every US nonprofit or local government that spends $1,000,000 or more of federal
 1. Upload the awards schedule (SEFA), the financial statements and last year's findings, or one combined text PDF.
 2. Muse Ember extracts each value **with an exact source quote** through strict JSON schemas.
 3. Plain Python does the arithmetic and applies the rules: SEFA totals, awards vs statements, Single Audit threshold, report dates, period match, award numbers against the SAM.gov Assistance Listings (2,644 programs), and follow-up on prior findings.
-4. **No quote, no flag.** Every quote is checked against the PDF's text layer. A flag whose quote cannot be verified is dropped and counted, never shown.
-5. Every report shows its own model cost from the token usage Ember returns.
+4. **No quote, no flag.** Every quote is checked against the PDF's text layer (scanned pages: against a second, independent Ember read, labelled lower assurance). A flag whose quote cannot be verified is dropped and counted, never shown.
+5. Every report shows its own model cost, computed from the token usage Ember returns at Meta's published muse-ember-1.0 rates. (Our hackathon account was billed $0.00 on event credits.)
 
 ## How we use Meta's Muse Ember
 | Feature | Where |
@@ -78,14 +78,14 @@ Current gaps (honest): date 4/10, threshold-flip 0/10 (the stand-in extractor do
 Cost: about $0.0004 per report. Caveats: template B was used to find two logic bugs (unknown-ALN treated as mismatch; prior-finding matching on free-text reference), which were then fixed, so B is no longer fully held out. These are generated documents, not real audits.
 
 
-### 120-package synthetic benchmark (Nov 26, 2026; official ALN list)
-Separate from the five-sample table above. Recorded in `public/batch-run.json`; produced by the token-gated `/api/batch` (below), 3 runs of 40 generated packages (seeds 4000, 5000, 6000), live Muse Ember, synthetic documents only.
+### 120-package synthetic benchmark (first run Nov 26, 2026; official ALN list)
+Separate from the five-sample table above. The final Nov 27 run (below) is the one recorded in `public/batch-run.json`. Produced by the token-gated `/api/batch` (below), 3 runs of 40 generated packages (seeds 4000, 5000, 6000), live Muse Ember, synthetic documents only.
 | Measure | Result |
 |---|---|
 | Packages / model calls / errors | 120 / 360 / 0 |
 | Total cost / per package | $0.056152 / about $0.0005 |
 | Arithmetic, date, threshold, omitted prior finding | 18/18 each |
-| Award number | 18/18 (10/18 on Nov 26, 15/18 mid-day Nov 27, before two rule fixes) |
+| Award number | 10/18 on this first run; 18/18 on the final Nov 27 run below, after rule fixes |
 | Clean packages flagged | 0 of 30 |
 Reference list: official SAM.gov Assistance Listings (2,644 programs, file dated Nov 21, 2026). Not proof on real filings. A first run on the same day flagged all clean packages because `data/aln.csv` was not deployed; fixed in `fa058d6` and re-run.
 

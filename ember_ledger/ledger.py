@@ -1,8 +1,9 @@
 """Cost ledger for Muse Ember (muse-ember-1.0).
 
 Rates come from https://dev.meta.ai/docs/pricing-rate-limits (read 2026-11-24).
-UNVERIFIED until the first live probe: whether reasoning tokens are included in
-`output_tokens`. We conservatively bill all `output_tokens` at the output rate.
+Costs shown in the app are computed from the token usage each response reports, at these
+published rates. Conservative: all `output_tokens` (reasoning included, if any) are billed at the
+output rate. Our hackathon account was billed $0.00 (event credits), so these are list-price figures.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-"""Model adapter. The stub lets us develop and test with ZERO spend.
-The live adapter is intentionally not enabled until Franklyn approves spending
-and credits exist; the key must come from the environment, never from code or chat."""
+"""Model adapters. LiveAdapter calls Muse Ember (muse-ember-1.0) through Meta's Responses API and powers
+the hosted demo and every recorded run. The stub adapter lets tests run with zero spend.
+The API key comes from the environment (META_MODEL_API_KEY), never from code or chat."""
 from __future__ import annotations
 
 import json
@@ -10,8 +10,7 @@ from typing import Protocol
 from .ledger import Ledger, Usage
 
 MODEL_ID = "muse-ember-1.0"
-# Endpoint per third-party guide (typingmind): https://api.meta.ai/v1/responses
-# UNVERIFIED against dev.meta.ai/docs/quickstart - confirm before first live call.
+# Meta Model API Responses endpoint, used live for the hosted demo and every recorded run.
 RESPONSES_URL = "https://api.meta.ai/v1/responses"
 
 
