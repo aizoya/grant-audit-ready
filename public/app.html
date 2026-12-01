@@ -291,7 +291,7 @@ function render(run,selected){
     if(run.scanned&&run.scanned.length)sc.textContent=(run.assurance||"")+" Scanned: "+run.scanned.map(k=>DOCS[k]||k).join(", ")+". Dropped because the second read disagreed: "+((rep.unconfirmed_by_second_read)||0)+".";}
   $("#resnote").textContent = run.live
     ? "Live run on your upload with Muse Ember. Nothing was stored. Readiness aid only: not an audit opinion or legal advice."
-    : `Recorded live run of Muse Ember (muse-ember-1.0) on a synthetic package, ${run.recorded_at}. Readiness aid only: not an audit opinion or legal advice.`;
+    : `Recorded live run of Muse Ember (muse-ember-1.0) on ${run.synthetic===false?"one published public report (unmodified pages)":"a synthetic package"}, ${run.recorded_at}. Readiness aid only: not an audit opinion or legal advice.`;
 }
 function pick(id){
   const r=RUNS.find(x=>x.id===id);if(!r)return;
