@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grant Audit Ready by AIZOYA | Meta Muse Ember Hackathon</title>
-<meta name="description" content="Grant Audit Ready checks a Single Audit package before the auditor does. Every finding quotes the exact page it came from. Built on Meta Muse Ember.">
+<meta name="description" content="Grant Audit Ready screens a Single Audit package for common errors before it goes out. Every finding quotes the exact page it came from. Built on Meta Muse Ember.">
 <meta name="theme-color" content="#071C45">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -120,7 +120,7 @@ footer img{height:22px;display:block;margin-bottom:14px}
 <div class="hero"><div class="wrap">
   <div>
     <h1>Know before the auditor does.</h1>
-    <p class="lead">Grant Audit Ready reads your Single Audit package and flags what an auditor would flag. Every finding quotes the page it came from. Anything it cannot prove, it leaves out.</p>
+    <p class="lead">Grant Audit Ready screens your Single Audit package for mechanical errors (totals, dates, thresholds, award numbers, prior findings) before it goes out. Every finding quotes the page it came from. It is a readiness aid, not an audit.</p>
     <div class="cta"><a class="btn primary" href="/app.html#try">Run a sample check</a><a class="btn ghost" href="#judges" data-go="judges">Judge guide</a></div>
     <p class="byline">Solo entry, Meta Muse Ember Hackathon. Synthetic samples plus one real public report.</p>
   </div>
@@ -156,8 +156,8 @@ Total federal awards expended: $1,284,300</pre>
   <h2>How it works</h2>
   <div class="steps">
     <div><h3>The model reads</h3><p>Muse Ember pulls out numbers and the exact quotes they came from, using strict JSON output at temperature 0.</p></div>
-    <div><h3>Code decides</h3><p>Totals, dates, thresholds and award numbers are checked by deterministic code with automated tests. Same answer every run.</p></div>
-    <div><h3>Quotes are verified</h3><p>Every quote must appear on the page. If it does not, the finding is dropped and counted. Nothing unproven reaches the report.</p></div>
+    <div><h3>Code decides</h3><p>Totals, dates, thresholds and award numbers are checked by deterministic code with automated tests. The same extracted data always gives the same result.</p></div>
+    <div><h3>Quotes are verified</h3><p>Every quote must appear on the page. If it does not, the finding is dropped and counted. Scanned pages are labelled lower assurance.</p></div>
   </div>
   <p class="aside">A readiness aid for the organization and its CPA. Not an audit opinion or legal advice. Demo data is synthetic. Please do not upload real grantee records to this public demo.</p>
 </section>
