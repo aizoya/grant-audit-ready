@@ -79,10 +79,10 @@ header.top img{height:26px;display:inline-block;vertical-align:middle}
 .sheet .margin b{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:17px;display:block}
 .sheet .margin .tick{color:var(--brick);font-weight:700;margin-right:6px}
 
-/* teaser slot: shown only when /teaser.mp4 exists */
-#teaser{display:none;padding:8px 0 48px}
-#teaser.on{display:block}
-#teaser video{width:100%;max-width:880px;display:block;border:1px solid var(--rule);border-radius:3px;background:#051636}
+/* demo video: the public YouTube demo */
+#teaser{padding:8px 0 48px}
+#teaser .frame{width:100%;max-width:880px;aspect-ratio:16/9;border:1px solid var(--rule);border-radius:3px;background:#051636;overflow:hidden}
+#teaser iframe{width:100%;height:100%;border:0;display:block}
 #teaser p{font-size:14px;color:var(--mute);margin-top:10px}
 
 /* tabs as a ledger index */
@@ -144,8 +144,8 @@ Total federal awards expended: $1,284,300</pre>
 </div></div>
 
 <section id="teaser"><div class="wrap">
-  <video id="tv" controls preload="metadata" playsinline poster="/teaser-poster.jpg"><source src="/teaser.mp4" type="video/mp4"><track kind="captions" src="/teaser.vtt" srclang="en" label="English" default></video>
-  <p>A 53-second overview with an AI-generated voice and captions. Synthetic samples, plus one real public report.</p>
+  <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/wRUwfl37kE4?rel=0&amp;cc_load_policy=1" title="Grant Audit Ready demo video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <p>The full 2:36 demo: a recorded run, a real public report, and how Muse Ember is used under the hood. AI-generated voice, with captions. Synthetic samples plus real public reports. <a href="https://youtu.be/wRUwfl37kE4">Watch on YouTube</a></p>
 </div></section>
 
 <div class="wrap">
@@ -255,8 +255,6 @@ fetch("/demo-runs.json").then(r=>r.json()).then(runs=>{
   $("#spec-note").innerHTML='<b><span class="tick" aria-hidden="true">&#10003;</span>'+esc(NAMES[f.code]||f.code)+'</b>'+esc(f.message);
 }).catch(()=>{});
 
-/* teaser video: show only if the file exists */
-fetch("/teaser.mp4",{method:"HEAD"}).then(r=>{if(r.ok&&/video|octet/.test(r.headers.get("content-type")||"video"))$("#teaser").classList.add("on");}).catch(()=>{});
 
 /* proof numbers as ledger lines */
 const li=(k,v)=>`<li><span class="k">${k}</span><span class="dots" aria-hidden="true"></span><span class="v">${v}</span></li>`;
